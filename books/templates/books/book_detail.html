@@ -1,0 +1,220 @@
+{% extends 'books/base.html' %}
+
+{% block title %}{{ book.title }} - Rumi Press{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-book me-2"></i>{{ book.title }}</h1>
+        {% if book.subtitle %}
+            <p class="lead text-muted">{{ book.subtitle }}</p>
+        {% endif %}
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="btn-group" role="group">
+            <a href="{% url 'books:book_update' book.pk %}" class="btn btn-warning">
+                <i class="fas fa-edit me-1"></i>Edit
+            </a>
+            <a href="{% url 'books:book_delete' book.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash me-1"></i>Delete
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Book Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Basic Information</h6>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Title:</strong></td>
+                                <td>{{ book.title }}</td>
+                            </tr>
+                            {% if book.subtitle %}
+                            <tr>
+                                <td><strong>Subtitle:</strong></td>
+                                <td>{{ book.subtitle }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr>
+                                <td><strong>Author:</strong></td>
+                                <td>{{ book.author }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Publisher:</strong></td>
+                                <td>{{ book.publisher }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Classification & Financial</h6>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Category:</strong></td>
+                                <td><span class="badge bg-info">{{ book.category.name }}</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Publish Date:</strong></td>
+                                <td>{{ book.publish_date|date:"F d, Y" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Distribution Expenses:</strong></td>
+                                <td><span class="text-success fw-bold">${{ book.distribution_expenses|floatformat:2 }}</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Added to System:</strong></td>
+                                <td>{{ book.created_at|date:"M d, Y" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                {% if book.category.description %}
+                <div class="mt-3">
+                    <h6 class="text-muted">Category Description</h6>
+                    <p class="mb-0">{{ book.category.description }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Related Books in Same Category -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-books me-2"></i>Other Books in {{ book.category.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% with related_books=book.category.books.exclude.id=book.id %}
+                    {% if related_books %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Author</th>
+                                        <th>Publish Date</th>
+                                        <th>Expenses</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for related_book in related_books|slice:":5" %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ related_book.title }}</strong>
+                                            {% if related_book.subtitle %}
+                                                <br><small class="text-muted">{{ related_book.subtitle }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ related_book.author }}</td>
+                                        <td>{{ related_book.publish_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            <span class="text-success">${{ related_book.distribution_expenses|floatformat:2 }}</span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'books:book_detail' related_book.pk %}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% if related_books.count > 5 %}
+                            <div class="text-center mt-3">
+                                <a href="{% url 'books:book_list' %}?category={{ book.category.id }}" 
+                                   class="btn btn-outline-primary">
+                                    View All {{ related_books.count }} Books in {{ book.category.name }}
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted mb-0">No other books in this category.</p>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Quick Stats -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Quick Stats
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary">{{ book.category.books.count }}</h4>
+                        <small class="text-muted">Books in Category</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">${{ category_total_expenses|floatformat:2 }}</h4>
+                        <small class="text-muted">Total Category Expenses</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-cogs me-2"></i>Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'books:book_update' book.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-1"></i>Edit Book
+                    </a>
+                    <a href="{% url 'books:book_list' %}?category={{ book.category.id }}" class="btn btn-outline-primary">
+                        <i class="fas fa-list me-1"></i>View All Books in {{ book.category.name }}
+                    </a>
+                    <a href="{% url 'books:book_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to All Books
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Information -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-tag me-2"></i>Category Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>{{ book.category.name }}</h6>
+                {% if book.category.description %}
+                    <p class="text-muted mb-2">{{ book.category.description }}</p>
+                {% endif %}
+                <small class="text-muted">
+                    Created: {{ book.category.created_at|date:"M d, Y" }}
+                </small>
+                <div class="mt-2">
+                    <a href="{% url 'books:category_update' book.category.pk %}" class="btn btn-sm btn-outline-warning">
+                        <i class="fas fa-edit me-1"></i>Edit Category
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

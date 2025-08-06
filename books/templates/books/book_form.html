@@ -1,0 +1,211 @@
+{% extends 'books/base.html' %}
+
+{% block title %}{{ title }} - Rumi Press{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-edit me-2"></i>{{ title }}</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'books:book_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Books
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- Title -->
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                Book Title <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.title.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Subtitle -->
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.subtitle.id_for_label }}" class="form-label">
+                                Subtitle
+                            </label>
+                            {{ form.subtitle }}
+                            {% if form.subtitle.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.subtitle.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Author -->
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.author.id_for_label }}" class="form-label">
+                                Author <span class="text-danger">*</span>
+                            </label>
+                            {{ form.author }}
+                            {% if form.author.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.author.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Publisher -->
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.publisher.id_for_label }}" class="form-label">
+                                Publisher <span class="text-danger">*</span>
+                            </label>
+                            {{ form.publisher }}
+                            {% if form.publisher.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.publisher.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Category -->
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">
+                                Category <span class="text-danger">*</span>
+                            </label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.category.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Publish Date -->
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.publish_date.id_for_label }}" class="form-label">
+                                Publish Date <span class="text-danger">*</span>
+                            </label>
+                            {{ form.publish_date }}
+                            {% if form.publish_date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.publish_date.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Distribution Expenses -->
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.distribution_expenses.id_for_label }}" class="form-label">
+                                Distribution Expenses (USD) <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ form.distribution_expenses }}
+                            </div>
+                            {% if form.distribution_expenses.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.distribution_expenses.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            {% if form.distribution_expenses.help_text %}
+                                <div class="form-text">{{ form.distribution_expenses.help_text }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'books:book_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Save Book
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Help
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <strong>Title:</strong> Enter the main title of the book
+                    </li>
+                    <li class="mb-2">
+                        <strong>Subtitle:</strong> Optional subtitle or additional title information
+                    </li>
+                    <li class="mb-2">
+                        <strong>Author:</strong> The author's full name
+                    </li>
+                    <li class="mb-2">
+                        <strong>Publisher:</strong> The publishing company name
+                    </li>
+                    <li class="mb-2">
+                        <strong>Category:</strong> Select the appropriate book category
+                    </li>
+                    <li class="mb-2">
+                        <strong>Publish Date:</strong> When the book was published
+                    </li>
+                    <li class="mb-2">
+                        <strong>Distribution Expenses:</strong> Total cost of distributing this book
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        {% if not categories %}
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="card-title text-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>No Categories
+                </h6>
+                <p class="card-text">You need to create at least one book category before adding books.</p>
+                <a href="{% url 'books:category_create' %}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-plus me-1"></i>Create Category
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="card-title text-info">
+                    <i class="fas fa-question-circle me-2"></i>Need Help?
+                </h6>
+                <p class="card-text">See examples of what to enter in each field.</p>
+                <a href="{% url 'books:example_data' %}" class="btn btn-info btn-sm">
+                    <i class="fas fa-lightbulb me-1"></i>View Examples
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
