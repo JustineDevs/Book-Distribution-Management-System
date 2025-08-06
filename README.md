@@ -16,6 +16,18 @@ A comprehensive Django-based web application for managing book distribution proc
 ### Category Overview with Data
 ![Category Overview](public/png_4.PNG)
 
+### Expense Reports & Analytics
+![Expense Reports](public/png_5.png)
+
+### Books Listing with Data
+![Books Listing](public/png_6.png)
+
+### Django Admin Interface
+![Admin Interface](public/png_7.png)
+
+### Example Data & Help Section
+![Example Data](public/png_8.png)
+
 ## Features
 
 ### Core Functionality
